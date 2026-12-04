@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_makro.html" import ikon %}
+{% block nom %}Ogohlantirishlar{% endblock %}
+{% block bosh %}{% if sana == bugun %}<meta http-equiv="refresh" content="60">{% endif %}{% endblock %}
+{% block asosiy %}
+<div class="sarlavha">
+  <div><h1>Ogohlantirishlar</h1>
+    <div class="izoh">{{ sana|sana }} · kechikish, joyida yo‘qlik, telefon va harakatsizlik. Rasmlarda yuzlar xiralashtirilgan.</div></div>
+  <form class="sana-tanlash" method="get">
+    <a class="tugma kvadrat" href="?sana={{ oldingi }}">{{ ikon('chap') }}</a>
+    <input type="date" name="sana" value="{{ sana }}" max="{{ bugun }}" onchange="this.form.submit()">
+    {% if sana < bugun %}<a class="tugma kvadrat" href="?sana={{ keyingi }}">{{ ikon('ong') }}</a>{% endif %}
+  </form>
+</div>
+
+<div class="karta jadval-quti">
+  {% for o in ogohlar %}
+    <div class="ogoh">
+      <div class="vaqt">{{ o.boshlandi_t|soat }}</div>
+      <div class="matn">
+        <div class="kim"><span class="belgi {{ {'yoq':'qizil','telefon':'sariq','harakatsiz':'binafsha','kechikdi':'sariq'}.get(o.turi, 'kulrang') }}">{{ o.nomi }}</span>
+        <b>{{ o.ism or '—' }}</b></div>
+        <div>{{ o.matn }}</div>
+        {% if o.turi != 'kechikdi' %}
+        <div class="kichik" style="color:var(--xira)">
+          {% if o.tugadi_t %}{{ o.boshlandi_t|soat }}–{{ o.tugadi_t|soat }}, jami {{ o.davom_sek|davom }}
+          {% else %}hali davom etmoqda ({{ o.davom_sek|davom }}){% endif %}</div>
+        {% endif %}
+      </div>
+      {% if o.rasm %}<a class="rasm" href="{{ url_for('dalil', ogoh_id=o.id) }}" target="_blank">
+        <img src="{{ url_for('dalil', ogoh_id=o.id) }}" alt="kadr" loading="lazy"></a>{% endif %}
+    </div>
+  {% else %}
+    <div class="bosh-yoq">Bu kunda ogohlantirish yo‘q.</div>
+  {% endfor %}
+</div>
+<p class="kichik" style="color:var(--xira)">Eslatma: ogohlantirish — jazo emas. Xodimning uzrli sababi bo‘lishi mumkin (majlis, mijoz, ish qo‘ng‘irog‘i).</p>
+{% endblock %}

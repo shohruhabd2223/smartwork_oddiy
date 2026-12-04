@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block nom %}{{ sarlavha }}{% endblock %}
+{% block asosiy %}
+<div class="karta" style="max-width:480px;margin:40px auto;text-align:center">
+  <h1>{{ sarlavha }}</h1><p class="kichik">{{ matn }}</p>
+  <a class="tugma" href="{{ url_for('bosh') }}">Bosh sahifaga</a>
+</div>
+{% endblock %}

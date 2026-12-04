@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_makro.html" import avatar, ikon %}
+{% block nom %}Bugun{% endblock %}
+{% block bosh %}{% if sana == bugun %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+{% block asosiy %}
+<div class="sarlavha">
+  <div>
+    {% if sana == bugun %}<div class="salom">{{ salom }}, {{ admin }}</div>{% endif %}
+    <h1>{{ 'Bugun' if sana == bugun else 'Davomat' }}, {{ sana|sana }}</h1>
+    <div class="izoh">Ish vaqti {{ q.ISH_BOSHLANISHI }}–{{ q.ISH_TUGASHI }}{% if sana == bugun %} · har 30 soniyada yangilanadi{% endif %}</div>
+  </div>
+  <div class="qator">
+    <form class="sana-tanlash" method="get">
+      <a class="tugma kvadrat" href="?sana={{ oldingi }}" title="Oldingi kun">{{ ikon('chap') }}</a>
+      <input type="date" name="sana" value="{{ sana }}" max="{{ bugun }}" onchange="this.form.submit()">
+      {% if sana < bugun %}<a class="tugma kvadrat" href="?sana={{ keyingi }}" title="Keyingi kun">{{ ikon('ong') }}</a>{% endif %}
+    </form>
+    <a class="tugma" href="{{ url_for('bugun_csv', sana=sana) }}">{{ ikon('yuklab') }}Excel</a>
+  </div>
+</div>
+
+{% if not jami.xodimlar %}
+<div class="qadam"><b>Boshlash uchun 3 qadam</b>
+  <ol>
+    <li><a href="{{ url_for('xodimlar') }}">Xodimlar</a> bo‘limida xodimni rasmi bilan qo‘shing.</li>
+    <li><b>2_kirish_kamera.bat</b> ni ishga tushiring — kamera xodimni tanib, kelganini yozadi.</li>
+    <li>Ish joyini kuzatish uchun <b>3_ish_joyi_sozlash.bat</b>, so‘ng <b>4_ish_joyi_kamera.bat</b>.</li>
+  </ol>
+</div>
+{% endif %}
+
+<div class="raqamlar">
+  <div class="raqam"><div class="ikon">{{ ikon('odamlar') }}</div><div><div class="n">{{ jami.xodimlar }}</div><div class="t">Jami xodim</div></div></div>
+  <div class="raqam yashil"><div class="ikon">{{ ikon('tayyor') }}</div><div><div class="n">{{ jami.keldi }}</div><div class="t">Keldi</div></div></div>
+  <div class="raqam sariq"><div class="ikon">{{ ikon('soat') }}</div><div><div class="n">{{ jami.kechikdi }}</div><div class="t">Kechikdi</div></div></div>
+  <div class="raqam qizil"><div class="ikon">{{ ikon('xoch') }}</div><div><div class="n">{{ jami.kelmadi }}</div><div class="t">Kelmadi</div></div></div>
+  {% if sana == bugun %}<div class="raqam binafsha"><div class="ikon">{{ ikon('bino') }}</div><div><div class="n">{{ jami.ofisda }}</div><div class="t">Hozir ofisda</div></div></div>{% endif %}
+</div>
+
+<div class="karta jadval-quti">
+  <div class="karta-bosh"><h2>Xodimlar holati</h2></div>
+  <table class="jadval">
+    <thead><tr>
+      <th>Xodim</th><th>Holat</th><th>Keldi</th><th>Ketdi</th><th>Ishda</th><th>Ish joyida</th><th>Telefon</th>
+    </tr></thead>
+    <tbody>
+    {% for q in qatorlar %}
+      {% set b = q.holat|belgi %}
+      <tr>
+        <td><a class="odam" href="{{ url_for('xodim', xodim_id=q.id) }}">{{ avatar(q) }}
+          <span><b>{{ q.ism }}</b><br><span class="kichik">{{ q.lavozim or '—' }}</span></span></a></td>
+        <td><span class="belgi {{ b.rang }}">{{ b.nomi }}</span>
+          {% if q.kech_daq %}<div class="izoh-sariq">{{ (q.kech_daq * 60)|davom }} kech</div>{% endif %}</td>
+        <td class="son-u">{{ q.keldi|soat }}</td>
+        <td class="son-u">{% if q.ketdi %}{{ q.ketdi|soat }}{% if q.erta_daq %}<div class="izoh-qizil">{{ (q.erta_daq * 60)|davom }} erta</div>{% endif %}
+            {% elif q.ofisda %}<span class="kichik">ofisda</span>
+            {% elif q.chiqish_yoq %}<span class="izoh-qizil">chiqish yozilmagan</span>{% else %}—{% endif %}</td>
+        <td class="son-u">{{ q.ishlagan_sek|davom }}</td>
+        <td>{% if q.ish_joyi %}{% set ib = q.ish_joyi.holat|belgi %}
+            {% if sana == bugun %}<span class="belgi {{ ib.rang }}">{{ ib.nomi }}</span><br>{% endif %}
+            <span class="kichik">joyida {{ q.ish_joyi.joyida_sek|davom }}</span>
+          {% else %}<span class="kichik">—</span>{% endif %}</td>
+        <td class="son-u">{% if q.ish_joyi %}{{ q.ish_joyi.telefon_sek|davom }}{% else %}—{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="bosh-yoq">Hali xodim qo‘shilmagan.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="karta jadval-quti">
+  <div class="karta-bosh"><h2>So‘nggi ogohlantirishlar</h2><a href="{{ url_for('ogohlantirishlar', sana=sana) }}">Hammasi →</a></div>
+  {% for o in ogohlar %}
+    <div class="ogoh"><div class="vaqt">{{ o.boshlandi_t|soat }}</div><div class="matn">{{ o.matn }}</div></div>
+  {% else %}
+    <div class="bosh-yoq">Ogohlantirish yo‘q.</div>
+  {% endfor %}
+</div>
+{% endblock %}

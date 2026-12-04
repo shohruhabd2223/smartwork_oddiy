@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block nom %}Kirish{% endblock %}
+{% block butun %}
+<div class="kirish">
+  {% include "_kirish_chap.html" %}
+  <div class="kirish-ong">
+    <form class="kirish-forma" method="post">
+      <h2>Xush kelibsiz</h2>
+      <div class="izoh">Panelga kirish uchun login va parolingizni kiriting.</div>
+      {% for tur, matn in get_flashed_messages(with_categories=true) %}<div class="xabar {{ tur }}">{{ matn }}</div>{% endfor %}
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="maydon"><label for="login">Login</label><input type="text" id="login" name="login" autofocus required autocomplete="username"></div>
+      <div class="maydon"><label for="parol">Parol</label><input type="password" id="parol" name="parol" required autocomplete="current-password"></div>
+      <button class="tugma asosiy toliq">Kirish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

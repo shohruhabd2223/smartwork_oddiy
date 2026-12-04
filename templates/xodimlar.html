@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_makro.html" import avatar, ikon %}
+{% block nom %}Xodimlar{% endblock %}
+{% block asosiy %}
+<div class="sarlavha"><div><h1>Xodimlar</h1><div class="izoh">Jami {{ xodimlar|length }} ta</div></div></div>
+
+<div class="yonma">
+  <div class="karta jadval-quti">
+    <table class="jadval">
+      <thead><tr><th>Xodim</th><th>Lavozim</th><th>Bugun</th><th></th></tr></thead>
+      <tbody>
+      {% for q in xodimlar %}{% set b = q.holat|belgi %}
+        <tr>
+          <td><a class="odam" href="{{ url_for('xodim', xodim_id=q.id) }}">{{ avatar(q) }}<b>{{ q.ism }}</b></a></td>
+          <td>{{ q.lavozim or '—' }}</td>
+          <td><span class="belgi {{ b.rang }}">{{ b.nomi }}</span></td>
+          <td style="text-align:right"><a class="tugma" href="{{ url_for('xodim', xodim_id=q.id) }}">Ochish</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="bosh-yoq">Hali xodim yo‘q. O‘ng tomondagi forma orqali qo‘shing →</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form class="karta" method="post" action="{{ url_for('xodim_yangi') }}" enctype="multipart/form-data">
+    <h2>Yangi xodim qo‘shish</h2>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="maydon"><label>Ism familiya</label><input type="text" name="ism" required placeholder="Masalan: Dilshod Karimov"></div>
+    <div class="maydon"><label>Lavozim</label><input type="text" name="lavozim" placeholder="Masalan: Sotuv menejeri"></div>
+    <div class="maydon">
+      <label>Yuz rasmlari</label>
+      <div class="yuklash">{{ ikon('rasm') }}1–5 ta rasm tanlang
+        <input type="file" name="rasmlar" accept="image/*" multiple required>
+      </div>
+      <div class="yordam">Yuz aniq ko‘rinsin, rasmda faqat shu odam bo‘lsin. Old tomondan va biroz yon tomondan
+        olingan 3 ta rasm — eng yaxshi natija beradi.</div>
+    </div>
+    <button class="tugma asosiy toliq">Qo‘shish</button>
+  </form>
+</div>
+{% endblock %}

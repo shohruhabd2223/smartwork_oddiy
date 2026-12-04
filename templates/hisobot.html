@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_makro.html" import ikon %}
+{% block nom %}Oylik hisobot{% endblock %}
+{% block asosiy %}
+<div class="sarlavha">
+  <div><h1>Oylik hisobot: {{ oy_nomi }} {{ yil }}</h1><div class="izoh">Bugungi kungacha hisoblangan</div></div>
+  <div class="qator">
+    <a class="tugma kvadrat" href="?oy={{ oldingi }}">{{ ikon('chap') }}</a>
+    <form method="get"><input type="month" name="oy" value="{{ '%04d-%02d'|format(yil, oy) }}" onchange="this.form.submit()"></form>
+    <a class="tugma kvadrat" href="?oy={{ keyingi }}">{{ ikon('ong') }}</a>
+    <a class="tugma" href="{{ url_for('hisobot_csv', oy='%04d-%02d'|format(yil, oy)) }}">{{ ikon('yuklab') }}Excel</a>
+  </div>
+</div>
+<div class="karta jadval-quti">
+  <table class="jadval">
+    <thead><tr><th>Xodim</th><th>Kelgan kun</th><th>Kechikkan</th><th>Jami kechikish</th><th>Kelmagan</th>
+      <th>Erta ketgan</th><th>Ishda</th><th>Telefon</th></tr></thead>
+    <tbody>
+    {% for q in qatorlar %}
+      <tr>
+        <td><a href="{{ url_for('xodim', xodim_id=q.id) }}"><b>{{ q.ism }}</b></a><br><span class="kichik">{{ q.lavozim or '—' }}</span></td>
+        <td>{{ q.keldi }}</td>
+        <td>{% if q.kechikdi %}<span class="belgi sariq">{{ q.kechikdi }}</span>{% else %}0{% endif %}</td>
+        <td>{{ (q.kech_daq * 60)|davom }}</td>
+        <td>{% if q.kelmadi %}<span class="belgi qizil">{{ q.kelmadi }}</span>{% else %}0{% endif %}</td>
+        <td>{{ q.erta }}</td>
+        <td>{{ q.ishlagan_sek|davom }}</td>
+        <td>{{ q.telefon_sek|davom }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="bosh-yoq">Xodim yo‘q.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

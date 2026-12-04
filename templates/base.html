@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block nom %}SmartWork{% endblock %} · SmartWork</title>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/PlusJakartaSans.ttf') }}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block bosh %}{% endblock %}
+</head>
+<body>
+{% from "_makro.html" import logo, ikon %}
+{% block butun %}
+<div class="tuzilma">
+  <aside class="yon">
+    <a class="logo" href="{{ url_for('bosh') }}">{{ logo() }}SmartWork</a>
+    <div class="bolim">Asosiy</div>
+    {% set e = request.endpoint %}
+    <a class="band {{ 'faol' if e == 'bosh' }}" href="{{ url_for('bosh') }}">{{ ikon('uy') }}Bugun</a>
+    <a class="band {{ 'faol' if e == 'ogohlantirishlar' }}" href="{{ url_for('ogohlantirishlar') }}">{{ ikon('qongiroq') }}Ogohlantirishlar{% if yangi_ogoh %}<span class="son">{{ yangi_ogoh }}</span>{% endif %}</a>
+    <a class="band {{ 'faol' if e in ('xodimlar', 'xodim') }}" href="{{ url_for('xodimlar') }}">{{ ikon('odamlar') }}Xodimlar</a>
+    <a class="band {{ 'faol' if e == 'hisobot' }}" href="{{ url_for('hisobot') }}">{{ ikon('grafik') }}Oylik hisobot</a>
+    <a class="band {{ 'faol' if e == 'sozlamalar' }}" href="{{ url_for('sozlamalar') }}">{{ ikon('sozlama') }}Sozlamalar</a>
+    <div class="past">
+      <div class="admin"><b>{{ admin[:1] }}</b><div><span>{{ admin }}</span><small>Administrator</small></div></div>
+      <a class="band {{ 'faol' if e == 'parol' }}" href="{{ url_for('parol') }}">{{ ikon('qulf') }}Parol</a>
+      <form method="post" action="{{ url_for('chiqish') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="band" type="submit">{{ ikon('chiqish') }}Chiqish</button></form>
+    </div>
+  </aside>
+  <div class="asosiy-qism">
+    <main class="sahifa">
+      {% for tur, matn in get_flashed_messages(with_categories=true) %}<div class="xabar {{ tur }}">{{ matn }}</div>{% endfor %}
+      {% block asosiy %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+</body>
+</html>

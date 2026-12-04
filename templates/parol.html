@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block nom %}Parolni o‘zgartirish{% endblock %}
+{% block asosiy %}
+<div class="sarlavha"><h1>Parolni o‘zgartirish</h1></div>
+<form class="karta" method="post" style="max-width:420px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="maydon"><label>Hozirgi parol</label><input type="password" name="eski" required autocomplete="current-password"></div>
+  <div class="maydon"><label>Yangi parol</label><input type="password" name="yangi" required minlength="6" autocomplete="new-password"></div>
+  <div class="maydon"><label>Yangi parolni takrorlang</label><input type="password" name="takror" required autocomplete="new-password"></div>
+  <button class="tugma asosiy">Saqlash</button>
+</form>
+{% endblock %}

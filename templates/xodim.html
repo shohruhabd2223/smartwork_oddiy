@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "_makro.html" import avatar, ikon %}
+{% block nom %}{{ x.ism }}{% endblock %}
+
+{% macro halqa(foiz, nomi, izoh, teskari=false) -%}
+  {% set f = foiz if foiz is not none else 0 %}
+  {% set yaxshi = (100 - f) if teskari else f %}
+  {% set rang = '#059669' if yaxshi >= 90 else ('#d97706' if yaxshi >= 70 else '#dc2626') %}
+  <div class="halqa-karta">
+    <svg viewBox="0 0 100 100" class="halqa">
+      <circle cx="50" cy="50" r="42" class="halqa-fon"/>
+      {% if foiz is not none %}<circle cx="50" cy="50" r="42" class="halqa-chiziq" stroke="{{ rang }}"
+        stroke-dasharray="{{ '%.1f'|format(263.9 * ([f, 100]|min) / 100) }} 263.9"/>{% endif %}
+      <text x="50" y="50" class="halqa-son">{{ (foiz ~ '%') if foiz is not none else '—' }}</text>
+    </svg>
+    <div><div class="halqa-nomi">{{ nomi }}</div><div class="kichik">{{ izoh }}</div></div>
+  </div>
+{%- endmacro %}
+
+{% block asosiy %}
+<div class="sarlavha">
+  <div class="odam">{{ avatar(x, true) }}
+    <div><h1>{{ x.ism }}</h1><div class="izoh">{{ x.lavozim or 'Lavozim yozilmagan' }}</div></div></div>
+  <div class="qator">
+    <a class="tugma kvadrat" href="?oy={{ oldingi }}" title="Oldingi oy">{{ ikon('chap') }}</a>
+    <div class="oy-nomi">{{ oy_nomi }} {{ yil }}</div>
+    {% if keyingi_bor %}<a class="tugma kvadrat" href="?oy={{ keyingi }}" title="Keyingi oy">{{ ikon('ong') }}</a>{% endif %}
+  </div>
+</div>
+
+<div class="halqalar">
+  {{ halqa(st.davomat_foiz, 'Davomat', st.keldi ~ ' / ' ~ st.ish_kunlari ~ ' ish kuni kelgan') }}
+  {{ halqa(st.vaqtida_foiz, 'O‘z vaqtida kelish', st.vaqtida ~ ' kun vaqtida, ' ~ st.kechikdi ~ ' kun kech') }}
+  {{ halqa(st.ishlagan_foiz, 'Ish soati normasi', (st.ishlagan_sek|davom) ~ ' / ' ~ (st.norma_sek|davom)) }}
+  {{ halqa(st.joyida_foiz, 'Ish joyida bo‘lish', 'ish joyi kamerasi bo‘yicha') }}
+</div>
+
+<div class="raqamlar uchta">
+  <div class="raqam sariq"><div class="ikon">{{ ikon('soat') }}</div><div>
+    <div class="n">{{ st.kechikdi }} <small>marta</small></div>
+    <div class="t">Kechikish · jami {{ (st.kechikish_jami * 60)|davom }}</div></div></div>
+  <div class="raqam sariq"><div class="ikon">{{ ikon('grafik') }}</div><div>
+    <div class="n">{{ (st.kechikish_ortacha * 60)|davom if st.kechikdi else '—' }}</div>
+    <div class="t">O‘rtacha kechikish{% if st.eng_kech %} · eng ko‘pi {{ (st.eng_kech * 60)|davom }}{% endif %}</div></div></div>
+  <div class="raqam qizil"><div class="ikon">{{ ikon('xoch') }}</div><div>
+    <div class="n">{{ st.kelmadi }} <small>kun{% if st.kelmadi_foiz is not none %} · {{ st.kelmadi_foiz }}%{% endif %}</small></div>
+    <div class="t">Kelmagan</div></div></div>
+  <div class="raqam binafsha"><div class="ikon">{{ ikon('chiqish') }}</div><div>
+    <div class="n">{{ st.erta }} <small>marta</small></div>
+    <div class="t">Erta ketgan</div></div></div>
+  <div class="raqam"><div class="ikon">{{ ikon('kalendar') }}</div><div>
+    <div class="n">{{ st.ortacha_kelish or '—' }} <small>– {{ st.ortacha_ketish or '—' }}</small></div>
+    <div class="t">O‘rtacha kelish va ketish</div></div></div>
+  <div class="raqam sariq"><div class="ikon">{{ ikon('telefon') }}</div><div>
+    <div class="n">{{ st.telefon_sek|davom }}</div>
+    <div class="t">Telefonda{% if st.telefon_foiz %} · ish vaqtining {{ st.telefon_foiz }}%{% endif %}</div></div></div>
+</div>
+
+<div class="yonma">
+  <div>
+    <div class="karta">
+      <div class="karta-bosh" style="padding:0 0 14px"><h2>Oy taqvimi</h2>
+        <div class="taqvim-izoh"><span class="nuqta yashil"></span>O‘z vaqtida <span class="nuqta sariq"></span>Kechikdi
+          <span class="nuqta qizil"></span>Kelmadi <span class="nuqta kulrang"></span>Dam olish</div></div>
+      <div class="taqvim">
+        {% for kun in hafta %}<div class="taqvim-bosh">{{ kun[:2]|capitalize }}</div>{% endfor %}
+        {% for _ in range(bosh_bosh) %}<div></div>{% endfor %}
+        {% for k in st.kunlar %}
+          <div class="kun-katak {{ k.holat }}" title="{{ k.sana|sana }}">
+            <b>{{ k.sana.day }}</b>
+            {% if k.keldi %}<span>{{ k.keldi|soat }}</span>{% if k.kech_daq %}<em>+{{ (k.kech_daq * 60)|davom }}</em>{% endif %}
+            {% elif k.holat == 'kelmadi' %}<span>kelmadi</span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="karta jadval-quti">
+      <div class="karta-bosh"><h2>Kunlar bo‘yicha</h2></div>
+      <table class="jadval">
+        <thead><tr><th>Sana</th><th>Holat</th><th>Keldi</th><th>Ketdi</th><th>Ishda</th><th>Telefon</th></tr></thead>
+        <tbody>
+        {% for k in tarix %}{% set b = k.holat|belgi %}
+          <tr>
+            <td>{{ k.sana|sana }}</td>
+            <td><span class="belgi {{ b.rang }}">{{ b.nomi }}</span>
+              {% if k.kech_daq %}<div class="izoh-sariq">{{ (k.kech_daq * 60)|davom }} kech</div>{% endif %}</td>
+            <td class="son-u">{{ k.keldi|soat }}</td>
+            <td class="son-u">{{ k.ketdi|soat }}{% if k.erta_daq %}<div class="izoh-qizil">{{ (k.erta_daq * 60)|davom }} erta</div>{% endif %}</td>
+            <td class="son-u">{{ k.ishlagan_sek|davom }}</td>
+            <td class="son-u">{{ k.ish_joyi.telefon_sek|davom if k.ish_joyi else '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="bosh-yoq">Bu oyda ma’lumot yo‘q.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <form class="karta" method="post" action="{{ url_for('xodim_tahrir', xodim_id=x.id) }}" enctype="multipart/form-data">
+      <h2>Ma’lumotni o‘zgartirish</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="maydon"><label>Ism familiya</label><input type="text" name="ism" value="{{ x.ism }}" required></div>
+      <div class="maydon"><label>Lavozim</label><input type="text" name="lavozim" value="{{ x.lavozim }}"></div>
+      <div class="maydon"><label>Yangi rasm (ixtiyoriy)</label>
+        <input type="file" name="rasmlar" accept="image/*" multiple>
+        <div class="yordam">Kamera yaxshi tanimasa — yangi rasmlar yuklang.</div></div>
+      <button class="tugma asosiy toliq">Saqlash</button>
+    </form>
+    <form class="karta" method="post" action="{{ url_for('xodim_ochir', xodim_id=x.id) }}"
+          onsubmit="return confirm('{{ x.ism }} o‘chirilsinmi? Yuz ma’lumoti o‘chadi, davomat tarixi qoladi.')">
+      <h2>Ishdan ketdi</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <p class="kichik" style="margin-top:0">Kamera uni boshqa tanimaydi. Yuz ma’lumoti o‘chiriladi, davomat tarixi saqlanadi.</p>
+      <button class="tugma xavfli toliq">Xodimni o‘chirish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

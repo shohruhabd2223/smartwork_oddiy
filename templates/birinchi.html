@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block nom %}Boshlash{% endblock %}
+{% block butun %}
+<div class="kirish">
+  {% include "_kirish_chap.html" %}
+  <div class="kirish-ong">
+    <form class="kirish-forma" method="post">
+      <h2>Boshlaymiz</h2>
+      <div class="izoh">Avval panel uchun administrator login va parolini yarating.</div>
+      {% for tur, matn in get_flashed_messages(with_categories=true) %}<div class="xabar {{ tur }}">{{ matn }}</div>{% endfor %}
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="maydon"><label for="login">Login</label><input type="text" id="login" name="login" value="admin" required autocomplete="username"></div>
+      <div class="maydon"><label for="parol">Parol</label><input type="password" id="parol" name="parol" required minlength="6" autocomplete="new-password">
+        <div class="yordam">Kamida 6 ta belgi. Uni eslab qoling.</div></div>
+      <div class="maydon"><label for="takror">Parolni takrorlang</label><input type="password" id="takror" name="takror" required autocomplete="new-password"></div>
+      <button class="tugma asosiy toliq">Yaratish va kirish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

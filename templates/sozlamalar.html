@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block nom %}Sozlamalar{% endblock %}
+{% block asosiy %}
+<div class="sarlavha"><div><h1>Sozlamalar</h1>
+  <div class="izoh">Ish vaqti, ogohlantirishlar va kameralar. O‘zgarishlar hisob-kitoblarga darhol ta’sir qiladi.</div></div></div>
+
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="sozlama-tor">
+    <div class="karta">
+      <h2>Ish vaqti</h2>
+      <div class="forma-ikki">
+        <div class="maydon"><label>Ish boshlanishi</label><input type="time" name="ISH_BOSHLANISHI" value="{{ q.ISH_BOSHLANISHI }}" required></div>
+        <div class="maydon"><label>Ish tugashi</label><input type="time" name="ISH_TUGASHI" value="{{ q.ISH_TUGASHI }}" required></div>
+        <div class="maydon"><label>Tushlik boshlanishi</label><input type="time" name="TUSHLIK_BOSHI" value="{{ q.TUSHLIK_BOSHI }}" required></div>
+        <div class="maydon"><label>Tushlik tugashi</label><input type="time" name="TUSHLIK_OXIRI" value="{{ q.TUSHLIK_OXIRI }}" required></div>
+        <div class="maydon"><label>Kechikish imtiyozi, daqiqa</label><input type="number" name="KECHIKISH_IMTIYOZI" value="{{ q.KECHIKISH_IMTIYOZI }}" min="0" max="120" required>
+          <div class="yordam">{{ q.ISH_BOSHLANISHI }} dan keyin shuncha daqiqa ichida kelsa — “o‘z vaqtida”.</div></div>
+        <div class="maydon"><label>“Kelmadi” deb belgilash, daqiqa</label><input type="number" name="KELMADI_DAQIQA" value="{{ q.KELMADI_DAQIQA }}" min="0" max="240" required>
+          <div class="yordam">Ish boshlanib shuncha daqiqa o‘tsa, kelmaganlar “kelmadi” bo‘ladi.</div></div>
+      </div>
+      <label>Ish kunlari</label>
+      <div class="kunlar">
+        {% for kun in hafta %}
+        <label class="kun"><input type="checkbox" name="ISH_KUNLARI" value="{{ loop.index0 }}" {{ 'checked' if loop.index0 in q.ISH_KUNLARI }}><span>{{ kun[:2]|capitalize }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="karta">
+      <h2>Ish joyi ogohlantirishlari</h2>
+      <div class="maydon"><label>Joyida yo‘q, daqiqa</label><input type="number" name="YOQ_DAQIQA" value="{{ q.YOQ_DAQIQA }}" min="1" max="240" required>
+        <div class="yordam">Stol shuncha daqiqa bo‘sh tursa — ogohlantirish.</div></div>
+      <div class="maydon"><label>Telefonda, soniya</label><input type="number" name="TELEFON_SEKUND" value="{{ q.TELEFON_SEKUND }}" min="10" max="3600" required>
+        <div class="yordam">Telefon shuncha soniya qo‘lda bo‘lsa — ogohlantirish.</div></div>
+      <div class="maydon"><label>Harakatsiz, daqiqa</label><input type="number" name="HARAKATSIZ_DAQIQA" value="{{ q.HARAKATSIZ_DAQIQA }}" min="0" max="240" required>
+        <div class="yordam">0 — o‘chirilgan.</div></div>
+    </div>
+
+    <div class="karta">
+      <h2>Kameralar</h2>
+      <div class="forma-ikki">
+        <div class="maydon"><label>Eshik kamerasi</label><input type="text" name="KIRISH_KAMERA" value="{{ q.KIRISH_KAMERA }}" required></div>
+        <div class="maydon"><label>Ish joyi kamerasi</label><input type="text" name="ISH_JOYI_KAMERA" value="{{ q.ISH_JOYI_KAMERA }}" required></div>
+      </div>
+      <div class="yordam" style="margin-top:-6px">
+        <b>0</b> — noutbukning o‘z kamerasi, <b>1</b> — ulangan USB kamera, IP kamera uchun manzil: <code>rtsp://login:parol@192.168.1.10:554/stream1</code>.
+        Noutbukda bitta kamera bo‘lsa, ikkalasiga 0 yozing, lekin bir vaqtda faqat bitta kamera dasturini oching.
+      </div>
+    </div>
+  </div>
+  <button class="tugma asosiy">Saqlash</button>
+</form>
+{% endblock %}

@@ -1,0 +1,7 @@
+opencv-python>=4.9     # kamera va yuz tanish (YuNet + SFace)
+numpy>=1.26
+pillow>=10.0          # eshik kamerasi ekranidagi chiroyli shriftlar
+flask>=3.0             # admin panel
+waitress>=3.0          # panelni ishonchli ishga tushirish (Windows uchun)
+requests>=2.31         # Telegram (ixtiyoriy)
+ultralytics>=8.2       # ish joyi kamerasi: odam va telefonni topish (YOLO)
